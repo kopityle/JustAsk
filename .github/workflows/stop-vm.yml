@@ -1,0 +1,39 @@
+name: Stop VM at 00:00 Ekaterinburg (19:00 UTC)
+
+on:
+  schedule:
+    # 19:00 UTC = 00:00 Asia/Yekaterinburg (UTC+5)
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vk-vm-power
+  cancel-in-progress: false
+
+jobs:
+  stop-vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Stop VK Cloud VM
+        env:
+          VK_AUTH_URL: ${{ secrets.VK_AUTH_URL }}
+          VK_USERNAME: ${{ secrets.VK_USERNAME }}
+          VK_PASSWORD: ${{ secrets.VK_PASSWORD }}
+          VK_PROJECT_ID: ${{ secrets.VK_PROJECT_ID }}
+          VK_PROJECT_NAME: ${{ secrets.VK_PROJECT_NAME }}
+          VK_USER_DOMAIN_NAME: ${{ secrets.VK_USER_DOMAIN_NAME }}
+          VK_PROJECT_DOMAIN_NAME: ${{ secrets.VK_PROJECT_DOMAIN_NAME }}
+          VK_REGION_NAME: ${{ secrets.VK_REGION_NAME }}
+          VK_COMPUTE_URL: ${{ secrets.VK_COMPUTE_URL }}
+          VK_VM_ID: a29455d8-f326-472d-b5cf-d8b81aa5d7c4
+        run: python scripts/vk_vm_power.py stop
